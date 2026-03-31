@@ -8,23 +8,23 @@ class Magazine: Edition, IRateAndCopy, IEnumerable
 {
   
     private Frequency _frequency;
-    private ArrayList _editors = new();
-    private ArrayList _articles = new();
+    private List<Person> _editors = new();
+    private List<Article> _articles = new();
 
 
 
-    public Magazine(string name, Frequency frequency, DateTime date, int circulation, ArrayList? editors, ArrayList? articles) 
+    public Magazine(string name, Frequency frequency, DateTime date, int circulation, List<Person>? editors, List<Article>? articles) 
         : base(name,date,circulation)
     {
       
         Frequency = frequency;
-        Editors =  editors ?? new ArrayList();
-        Articles = articles ??  new ArrayList();
+        Editors =  editors ?? new List<Person>();
+        Articles = articles ??  new List<Article>();
     }
 
 
     public Magazine (string name, Frequency frequency, DateTime date, int circulation) 
-        : this(name, frequency, date, circulation, new ArrayList(), new ArrayList())
+        : this(name, frequency, date, circulation, new List<Person>(), new List<Article>())
     { 
     }
     public Magazine() : this( "Magazine", Frequency.Monthly, DateTime.Now,1)
@@ -49,15 +49,15 @@ class Magazine: Edition, IRateAndCopy, IEnumerable
         }
     }
 
-    public ArrayList Articles
+    public List<Article> Articles
     {
-        get => _articles ??= new ArrayList();
-        init => _articles = value ?? new ArrayList();
+        get => _articles;
+        init => _articles = value ?? new List<Article>();
     }
-    public ArrayList Editors
+    public List<Person> Editors
     {
-        get => _editors ??= new ArrayList();
-        init => _editors = value ?? new ArrayList();
+        get => _editors;
+        init => _editors = value ?? new List<Person>();
     }
 
 
@@ -65,41 +65,42 @@ class Magazine: Edition, IRateAndCopy, IEnumerable
 
     public void AddArticles(params Article[] newArticles)
     {
-        if (newArticles == null || newArticles.Length == 0)
-            return;
+        if (newArticles == null)
+            throw new ArgumentNullException(nameof(newArticles));
 
-        foreach (Article article in newArticles)
+        foreach (var article in newArticles)
         {
-            if (article != null)
-                Articles.Add(article);
+            if (article == null)
+                continue;
+
+            if (!_articles.Contains(article))
+                _articles.Add(article);
         }
     }
+
+
 
     public void AddEditors(params Person[] newEditors)
     {
-        if (newEditors == null || newEditors.Length == 0)
-            return;
+        if (newEditors == null)
+            throw new ArgumentNullException(nameof(newEditors));
 
-        foreach (Person editor in newEditors)
+        foreach (var editor in newEditors)
         {
-            if (editor != null)
-                Editors.Add(editor);
+            if (editor == null)
+                continue;
+
+            if (!_editors.Contains(editor))
+                _editors.Add(editor);
         }
     }
 
+
     public override object DeepCopy()
     {
-        ArrayList editorsCopy = new ArrayList();
-        foreach (Person editor in Editors)
-        {
-            editorsCopy.Add(editor.DeepCopy());
-        }
+        var editorsCopy = Editors.Select(e => (Person)e.DeepCopy()).ToList();
+        var articlesCopy = Articles.Select(a => (Article)a.DeepCopy()).ToList();
 
-        ArrayList articlesCopy = new ArrayList();
-        foreach (Article article in Articles)
-        {
-            articlesCopy.Add(article.DeepCopy());
-        }
 
         return new Magazine(Name, Frequency, ReleaseDate, Circulation, editorsCopy, articlesCopy);
     }

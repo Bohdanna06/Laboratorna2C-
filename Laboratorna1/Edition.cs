@@ -1,6 +1,6 @@
 ﻿using System.Xml.Linq;
 
-class Edition
+class Edition : IComparable<Edition>
 {
     protected string _name = null!;
     protected DateTime _releaseDate;
@@ -57,6 +57,13 @@ class Edition
     public override string ToString() => $"Name:{Name}, Date:{ReleaseDate}, Circulation:{Circulation}";
 
     public virtual string ToShortString() => ToString();
+
+    public int CompareTo(Edition? other)
+    {
+        if (other == null) 
+            return 1;
+        return string.Compare(Name, other.Name, StringComparison.Ordinal);
+    }
 
 
 
