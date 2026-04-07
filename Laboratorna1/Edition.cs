@@ -1,5 +1,4 @@
-﻿using System.Xml.Linq;
-
+﻿
 class Edition : IComparable<Edition>
 {
     protected string _name = null!;
@@ -34,7 +33,7 @@ class Edition : IComparable<Edition>
  
 
 
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
         if (obj is Edition e)
             return Name == e.Name && ReleaseDate == e.ReleaseDate && Circulation == e.Circulation;

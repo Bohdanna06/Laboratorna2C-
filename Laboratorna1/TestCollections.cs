@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Collections.Immutable;
 class TestCollections
 {
     private List<Edition> list1 = new();
@@ -6,17 +7,30 @@ class TestCollections
     private Dictionary<Edition, Magazine> dict1 = new();
     private Dictionary<string, Magazine> dict2 = new();
 
+    private ImmutableList<Edition> imList = ImmutableList<Edition>.Empty ;
+    private ImmutableDictionary<Edition, Magazine> imDict = ImmutableDictionary<Edition, Magazine>.Empty;
+    private SortedList<Edition,Magazine> sortedList = new();
+    private SortedDictionary<Edition,Magazine> sortedDict= new();
+
     public TestCollections(int n)
     {
         for (int i = 0; i < n; i++)
         {
             var magazine = Generate(i);
+
             list1.Add(magazine);
             list2.Add(magazine.Name);
 
             dict1.Add(magazine, magazine);
             dict2.Add(magazine.Name, magazine);
+
+            //imList = imList.Add(magazine);
+            imDict = imDict.Add(magazine,magazine);
+
+            sortedList.Add(magazine, magazine);
+            sortedDict.Add(magazine, magazine);
         }
+        imList = list1.ToImmutableList();
     }
 
     public static Magazine Generate(int i) => new Magazine($"Mag {i}", Frequency.Monthly, DateTime.Now, i + 1);
@@ -71,12 +85,41 @@ class TestCollections
         Console.WriteLine($"Dict<string,Magazine> KEY: {sw.ElapsedTicks}");
         sw.Reset();
 
-        // 🔹 Dictionary VALUE
+        // Dictionary VALUE
         Magazine? value = dict1.ContainsKey(element) ? dict1[element] : null;
 
         sw.Start();
         dict1.ContainsValue(value);
-        Console.WriteLine($"Dict VALUE: {sw.ElapsedTicks}");
         sw.Stop();
+        Console.WriteLine($"Dict VALUE: {sw.ElapsedTicks}");
+        sw.Reset();
+
+        //  ImmutableList
+        sw.Start();
+        imList.Contains(element);
+        sw.Stop();
+        Console.WriteLine($"ImmutableList: {sw.ElapsedTicks}");
+        sw.Reset();
+
+        // ImmutableDictionary
+        sw.Start();
+        imDict.ContainsKey(element);
+        sw.Stop();
+        Console.WriteLine($"ImmutableDict: {sw.ElapsedTicks}");
+        sw.Reset();
+
+        // 🔹 SortedList
+        sw.Start();
+        sortedList.ContainsKey(element);
+        sw.Stop();
+        Console.WriteLine($"SortedList: {sw.ElapsedTicks}");
+        sw.Reset();
+
+        // 🔹 SortedDictionary
+        sw.Start();
+        sortedDict.ContainsKey(element);
+        sw.Stop();
+        Console.WriteLine($"SortedDict: {sw.ElapsedTicks}");
+        sw.Reset();
     }
 }

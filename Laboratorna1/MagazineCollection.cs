@@ -1,16 +1,19 @@
-﻿class MagazineCollection
+﻿using System.Collections.Immutable;
+using System.Linq;
+class MagazineCollection
 {
-    private List<Magazine> magazines = new();
+    private ImmutableList <Magazine> magazines = ImmutableList<Magazine>.Empty;
 
     public void AddDefaults()
     {
-        magazines.Add(new Magazine("Tech", Frequency.Monthly, DateTime.Now, 1000));
-        magazines.Add(new Magazine("News", Frequency.Weekly, DateTime.Now, 500));
+        magazines = magazines.Add(new Magazine("Tech", Frequency.Monthly, DateTime.Now, 1000));
+        magazines = magazines.Add(new Magazine("News", Frequency.Weekly, DateTime.Now, 500));
     }
 
     public void AddMagazines(params Magazine[] mags)
     {
-        magazines.AddRange(mags);
+        if (mags != null)
+            magazines = magazines.AddRange(mags);
     }
 
     public override string ToString() => string.Join("\n\n", magazines);
@@ -20,9 +23,9 @@
 
 
 
-    public void SortByName() => magazines.Sort();
-    public void SortByDate() => magazines.Sort(new EditionComparerByDate());
-    public void SortByCirculation() => magazines.Sort(new EditionComparerByCirculation());
+    public void SortByName() => magazines = magazines.Sort();
+    public void SortByDate() => magazines = magazines.Sort(new EditionComparerByDate());
+    public void SortByCirculation() => magazines = magazines.Sort(new EditionComparerByCirculation());
 
 
     public double MaxRating
@@ -39,6 +42,6 @@
     public IEnumerable<Magazine> MonthlyMagazines =>
         magazines.Where(m => m.Frequency == Frequency.Monthly);
 
-    public List<Magazine> RatingGroup(double value) =>
-        magazines.Where(m => m.Rating >= value).ToList();
+    public ImmutableList<Magazine> RatingGroup(double value) =>
+        magazines.Where(m => m.Rating >= value).ToImmutableList();
 }

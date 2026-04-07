@@ -2,24 +2,25 @@
 using System.Text;
 using System;
 using Laboratorna1;
+using System.Collections.Immutable;
 
 
 class Magazine: Edition, IRateAndCopy, IEnumerable
 {
   
     private Frequency _frequency;
-    private List<Person> _editors = new();
-    private List<Article> _articles = new();
+    private ImmutableList<Person> _editors  = ImmutableList<Person>.Empty;
+    private ImmutableList<Article> _articles  = ImmutableList<Article>.Empty;
 
 
 
-    public Magazine(string name, Frequency frequency, DateTime date, int circulation, List<Person>? editors, List<Article>? articles) 
+    public Magazine(string name, Frequency frequency, DateTime date, int circulation, List<Person>? editors,List<Article>? articles) 
         : base(name,date,circulation)
     {
       
         Frequency = frequency;
-        Editors =  editors ?? new List<Person>();
-        Articles = articles ??  new List<Article>();
+        Editors =  (editors ?? new List<Person>()).ToImmutableList();
+        Articles = (articles ??  new List<Article>()).ToImmutableList();
     }
 
 
@@ -40,7 +41,7 @@ class Magazine: Edition, IRateAndCopy, IEnumerable
     {
         get
         {
-            if (Articles == null || Articles.Count == 0) 
+            if (Articles.Count == 0) 
                 return 0.0;
             double sum = 0;
             foreach (Article a in Articles)
@@ -49,15 +50,15 @@ class Magazine: Edition, IRateAndCopy, IEnumerable
         }
     }
 
-    public List<Article> Articles
+    public ImmutableList<Article> Articles
     {
         get => _articles;
-        init => _articles = value ?? new List<Article>();
+        init => _articles = value ?? ImmutableList<Article>.Empty;
     }
-    public List<Person> Editors
+    public ImmutableList<Person> Editors
     {
         get => _editors;
-        init => _editors = value ?? new List<Person>();
+        init => _editors = value ?? ImmutableList<Person>.Empty;
     }
 
 
@@ -74,7 +75,7 @@ class Magazine: Edition, IRateAndCopy, IEnumerable
                 continue;
 
             if (!_articles.Contains(article))
-                _articles.Add(article);
+                _articles = _articles.Add(article);
         }
     }
 
@@ -91,7 +92,7 @@ class Magazine: Edition, IRateAndCopy, IEnumerable
                 continue;
 
             if (!_editors.Contains(editor))
-                _editors.Add(editor);
+               _editors =  _editors.Add(editor);
         }
     }
 
@@ -139,7 +140,7 @@ class Magazine: Edition, IRateAndCopy, IEnumerable
         return sb.ToString();
     }
 
-    public virtual string ToShortString() => $"Magazine:{Name}, ReleaseDate: {ReleaseDate:d}, Circulation: {Circulation},Rating: {Rating}";
+    public override string ToShortString() => $"Magazine:{Name}, ReleaseDate: {ReleaseDate:d}, Circulation: {Circulation},Rating: {Rating}";
 
     public override bool Equals(object? obj)
     {
@@ -213,12 +214,12 @@ class Magazine: Edition, IRateAndCopy, IEnumerable
 
     public class MagazineEnumerator : IEnumerator
     {
-        private readonly ArrayList _list;
+        private readonly List<Article> _list;
         private int _position = -1;
 
         public MagazineEnumerator(Magazine magazine)
         {
-            _list = new ArrayList();
+            _list = new List<Article>();
 
             foreach (Article article in magazine.Articles)
             {

@@ -4,7 +4,7 @@ class Article: IRateAndCopy
 {
     public Person Author { get; set; }
     public string Title { get; set; }
-    public double Rating { get; set; }
+    public double Rating { get; init; }
 
     public Article(Person author, string title, double rating)
     {
