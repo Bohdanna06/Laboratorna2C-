@@ -3,8 +3,8 @@ class Program
 {
     static void Main()
 {
-        MagazineCollection c2 = new("Collection 2");
-        Listener l1 = new();
+        //MagazineCollection c2 = new("Collection 2");
+        //Listener l1 = new();
         Magazine m = new Magazine();
 
         // вводимо з консолі
@@ -61,7 +61,7 @@ class Program
         //c1[1] = new Magazine("IndexReplace", Frequency.Monthly, DateTime.Now, 111);
 
         //c2.AddDefaults();
-            new Magazine("A", Frequency.Monthly, DateTime.Now, 100)
+            //new Magazine("A", Frequency.Monthly, DateTime.Now, 100)
         //// ВИВІД
         //Console.WriteLine("Listener 1:");
         //Console.WriteLine(l1);
@@ -69,7 +69,7 @@ class Program
         //Console.WriteLine("\nListener 2:");
         //Console.WriteLine(l2);
         // другий спосіб заміни (індексатор)
-        c1.MagazineReplaced += l2.HandleEvent;
+        //c1.MagazineReplaced += l2.HandleEvent;
 
 
 
