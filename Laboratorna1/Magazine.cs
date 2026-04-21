@@ -1,18 +1,18 @@
-﻿using System.Collections;
+﻿#pragma warning disable SYSLIB0011
+using System.Collections;
 using System.Text;
 using System;
 using Laboratorna1;
+using System.Runtime.Serialization.Formatters.Binary;
+using System.IO;
 
-
+[Serializable]
 class Magazine: Edition, IRateAndCopy, IEnumerable
 {
   
     private Frequency _frequency;
     private List<Person> _editors = new();
     private List<Article> _articles = new();
-
-
-
     public Magazine(string name, Frequency frequency, DateTime date, int circulation, List<Person>? editors, List<Article>? articles) 
         : base(name,date,circulation)
     {
@@ -21,7 +21,6 @@ class Magazine: Edition, IRateAndCopy, IEnumerable
         Editors =  editors ?? new List<Person>();
         Articles = articles ??  new List<Article>();
     }
-
 
     public Magazine (string name, Frequency frequency, DateTime date, int circulation) 
         : this(name, frequency, date, circulation, new List<Person>(), new List<Article>())
@@ -34,7 +33,7 @@ class Magazine: Edition, IRateAndCopy, IEnumerable
     public Frequency Frequency
     {
         get => _frequency;
-        init => _frequency = value;
+        set => _frequency = value;
     }
     public double Rating
     {
@@ -48,21 +47,16 @@ class Magazine: Edition, IRateAndCopy, IEnumerable
             return sum / Articles.Count;
         }
     }
-
     public List<Article> Articles
     {
         get => _articles;
-        init => _articles = value ?? new List<Article>();
+        set => _articles = value ?? new List<Article>();
     }
     public List<Person> Editors
     {
         get => _editors;
-        init => _editors = value ?? new List<Person>();
+        set => _editors = value ?? new List<Person>();
     }
-
-
-
-
     public void AddArticles(params Article[] newArticles)
     {
         if (newArticles == null)
@@ -77,9 +71,6 @@ class Magazine: Edition, IRateAndCopy, IEnumerable
                 _articles.Add(article);
         }
     }
-
-
-
     public void AddEditors(params Person[] newEditors)
     {
         if (newEditors == null)
@@ -93,16 +84,6 @@ class Magazine: Edition, IRateAndCopy, IEnumerable
             if (!_editors.Contains(editor))
                 _editors.Add(editor);
         }
-    }
-
-
-    public override object DeepCopy()
-    {
-        var editorsCopy = Editors.Select(e => (Person)e.DeepCopy()).ToList();
-        var articlesCopy = Articles.Select(a => (Article)a.DeepCopy()).ToList();
-
-
-        return new Magazine(Name, Frequency, ReleaseDate, Circulation, editorsCopy, articlesCopy);
     }
 
     public override string ToString()
@@ -139,7 +120,7 @@ class Magazine: Edition, IRateAndCopy, IEnumerable
         return sb.ToString();
     }
 
-    public virtual string ToShortString() => $"Magazine:{Name}, ReleaseDate: {ReleaseDate:d}, Circulation: {Circulation},Rating: {Rating}";
+    public override string ToShortString() => $"Magazine:{Name}, ReleaseDate: {ReleaseDate:d}, Circulation: {Circulation},Rating: {Rating}";
 
     public override bool Equals(object? obj)
     {
@@ -288,6 +269,134 @@ public IEnumerable<Article> GetArticlesByEditors()
 
             if (!hasArticle)
                 yield return e;
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+    public override object DeepCopy()
+    {
+        using (MemoryStream ms = new MemoryStream())
+        {
+            BinaryFormatter bf = new BinaryFormatter();
+            bf.Serialize(ms, this);
+            ms.Position = 0;
+            return (Magazine)bf.Deserialize(ms);
+        }
+    }
+
+    public bool Save(string filename)
+    {
+        try
+        {
+            using (FileStream fs = new FileStream(filename, FileMode.Create))
+            {
+                BinaryFormatter bf = new BinaryFormatter();
+                bf.Serialize(fs, this);
+            }
+
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+        finally
+        {
+            Console.WriteLine("Save finished");
+        }
+    }
+
+    public bool Load(string filename)
+    {
+        try
+        {
+            if (!File.Exists(filename))
+                return false;
+
+            using (FileStream fs = new FileStream(filename, FileMode.Open))
+            {
+                BinaryFormatter bf = new BinaryFormatter();
+                Magazine temp = (Magazine)bf.Deserialize(fs);
+
+                Name = temp.Name;
+                Frequency = temp.Frequency;
+                ReleaseDate = temp.ReleaseDate;
+                Circulation = temp.Circulation;
+                Editors = temp.Editors;
+                Articles = temp.Articles;
+            }
+
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+        finally
+        {
+            Console.WriteLine("Load finished");
+        }
+    }
+
+    public static bool Save(string filename, Magazine obj)
+    {
+        return obj.Save(filename);
+
+    }
+    public static bool Load(string filename,  Magazine obj)
+    {
+        return obj.Load(filename);
+    }
+    public bool AddFromConsole()
+    {
+        try
+        {
+            Console.WriteLine("Enter article: Title, AuthorName, AuthorSurname, Rating, /n use comma for writing words and int number for rating");
+
+            string? input = Console.ReadLine();
+
+            if (string.IsNullOrWhiteSpace(input))
+                return false;
+
+            string[] parts = input.Split(',');
+
+            if (parts.Length != 4)
+            {
+                Console.WriteLine("Wrong format!");
+                return false;
+            }
+
+            string title = parts[0].Trim();
+            string name = parts[1].Trim();
+            string surname = parts[2].Trim();
+            if (!double.TryParse(parts[3], out double rating))
+            {
+                Console.WriteLine("Rating error!");
+                return false;
+            }
+
+            Person author = new Person(name, surname, DateTime.Now);
+            Article article = new Article(author, title, rating);
+
+            _articles.Add(article);
+
+            Console.WriteLine("Article added!");
+
+            return true;
+        }
+        catch
+        {
+            Console.WriteLine("Error input!");
+            return false;
         }
     }
 }

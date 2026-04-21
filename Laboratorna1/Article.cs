@@ -1,5 +1,6 @@
 ﻿using Laboratorna1;
 
+[Serializable]
 class Article: IRateAndCopy
 {
     public Person Author { get; set; }

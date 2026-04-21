@@ -1,5 +1,6 @@
 ﻿using System;
 
+[Serializable]
 class Person
 {
     private string _name = null!;
